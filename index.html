@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佛・書畫線上展覽</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-small">ONLINE EXHIBITION</div>
+    <h1>佛・書畫</h1>
+    <div class="header-line"></div>
+    <div class="header-description">墨韻禪心・自在觀照</div>
+</header>
+
+<section class="exhibition">
+    <div class="slider">
+
+        <div class="slide">
+            <div class="art-frame">
+                <div class="art-inner">
+                    <img src="images/fo1.svg" alt="慈悲觀音">
+                    <div class="zoom-hint">點擊放大作品</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="art-frame">
+                <div class="art-inner">
+                    <img src="images/fo2.svg" alt="禪心自在">
+                    <div class="zoom-hint">點擊放大作品</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="art-frame">
+                <div class="art-inner">
+                    <img src="images/fo3.svg" alt="蓮華世界">
+                    <div class="zoom-hint">點擊放大作品</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="art-frame">
+                <div class="art-inner">
+                    <img src="images/fo4.svg" alt="般若智慧">
+                    <div class="zoom-hint">點擊放大作品</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="art-frame">
+                <div class="art-inner">
+                    <img src="images/fo5.svg" alt="法音長住">
+                    <div class="zoom-hint">點擊放大作品</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="arrow prev-button" onclick="previousSlide()">‹</button>
+        <button class="arrow next-button" onclick="nextSlide()">›</button>
+    </div>
+</section>
+
+<section class="art-information">
+    <div class="art-number" id="artNumber">作品 01 / 05</div>
+    <h2 id="artTitle">慈悲觀音</h2>
+    <p id="artDescription">墨韻之間・觀自在心</p>
+    <div class="dots" id="dots"></div>
+</section>
+
+<div class="control-hint">
+    點擊中央作品可放大・放大後可左右滑動更換圖片
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">×</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="放大作品">
+    <div class="lightbox-title" id="lightboxTitle"></div>
+</div>
+
+<script>
+const slides = document.querySelectorAll(".slide");
+const artNumber = document.getElementById("artNumber");
+const artTitle = document.getElementById("artTitle");
+const artDescription = document.getElementById("artDescription");
+const dotsContainer = document.getElementById("dots");
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+const lightboxTitle = document.getElementById("lightboxTitle");
+const lightboxClose = document.getElementById("lightboxClose");
+
+const artworks = [
+    { title:"慈悲觀音", description:"墨韻之間・觀自在心" },
+    { title:"禪心自在", description:"心無罣礙・自在清明" },
+    { title:"蓮華世界", description:"一花一世界・一葉一如來" },
+    { title:"般若智慧", description:"觀照自心・明心見性" },
+    { title:"法音長住", description:"妙法清音・廣利群生" }
+];
+
+let currentIndex = 0;
+
+slides.forEach((slide,index)=>{
+    const dot = document.createElement("div");
+    dot.classList.add("dot");
+    dot.addEventListener("click",()=>{
+        currentIndex = index;
+        updateSlider();
+    });
+    dotsContainer.appendChild(dot);
+});
+
+function updateSlider(){
+    slides.forEach((slide,index)=>{
+        slide.className = "slide";
+
+        if(index === currentIndex){
+            slide.classList.add("active");
+        }
+        else if(index === (currentIndex - 1 + slides.length) % slides.length){
+            slide.classList.add("prev");
+        }
+        else if(index === (currentIndex + 1) % slides.length){
+            slide.classList.add("next");
+        }
+        else{
+            slide.classList.add("hidden");
+        }
+    });
+
+    artNumber.innerText =
+        "作品 " +
+        String(currentIndex + 1).padStart(2,"0") +
+        " / " +
+        String(slides.length).padStart(2,"0");
+
+    artTitle.innerText = artworks[currentIndex].title;
+    artDescription.innerText = artworks[currentIndex].description;
+
+    document.querySelectorAll(".dot").forEach((dot,index)=>{
+        dot.classList.toggle("active",index === currentIndex);
+    });
+}
+
+function nextSlide(){
+    currentIndex = (currentIndex + 1) % slides.length;
+    updateSlider();
+}
+
+function previousSlide(){
+    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+    updateSlider();
+}
+
+slides.forEach((slide,index)=>{
+    slide.addEventListener("click",()=>{
+        if(!slide.classList.contains("active")){
+            currentIndex = index;
+            updateSlider();
+            return;
+        }
+
+        const img = slide.querySelector("img");
+        lightboxImage.src = img.src;
+        lightboxTitle.innerText = artworks[index].title;
+        lightbox.classList.add("show");
+        document.body.style.overflow = "hidden";
+    });
+});
+
+function closeLightbox(){
+    lightbox.classList.remove("show");
+    document.body.style.overflow = "";
+}
+
+lightboxClose.addEventListener("click",closeLightbox);
+
+lightbox.addEventListener("click",(event)=>{
+    if(event.target === lightbox){
+        closeLightbox();
+    }
+});
+
+function updateLightboxImage(){
+    const img = slides[currentIndex].querySelector("img");
+    lightboxImage.src = img.src;
+    lightboxImage.alt = artworks[currentIndex].title;
+    lightboxTitle.innerText = artworks[currentIndex].title;
+    updateSlider();
+}
+
+function lightboxNextSlide(){
+    currentIndex = (currentIndex + 1) % slides.length;
+    updateLightboxImage();
+}
+
+function lightboxPreviousSlide(){
+    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+    updateLightboxImage();
+}
+
+document.addEventListener("keydown",(event)=>{
+    if(event.key === "Escape"){
+        closeLightbox();
+        return;
+    }
+
+    if(lightbox.classList.contains("show")){
+        if(event.key === "ArrowRight"){
+            lightboxNextSlide();
+        }
+
+        if(event.key === "ArrowLeft"){
+            lightboxPreviousSlide();
+        }
+
+        return;
+    }
+
+    if(event.key === "ArrowRight"){
+        nextSlide();
+    }
+
+    if(event.key === "ArrowLeft"){
+        previousSlide();
+    }
+});
+
+/* 放大圖片時，支援手機左右滑動切換，並加入視覺動畫 */
+let touchStartX = 0;
+let touchStartY = 0;
+let touchMoveX = 0;
+let isSwiping = false;
+let isAnimatingLightbox = false;
+
+function resetLightboxImageStyle(){
+    lightboxImage.classList.remove("dragging");
+    lightboxImage.style.transform = "";
+    lightboxImage.style.opacity = "";
+}
+
+function animateLightboxSwitch(direction){
+    if(isAnimatingLightbox){
+        return;
+    }
+
+    isAnimatingLightbox = true;
+
+    const exitX = direction === "next" ? -window.innerWidth : window.innerWidth;
+    const enterX = direction === "next" ? window.innerWidth : -window.innerWidth;
+    const rotate = direction === "next" ? -8 : 8;
+
+    lightboxImage.classList.remove("dragging");
+    lightboxImage.style.transition = "transform .28s ease, opacity .28s ease";
+    lightboxImage.style.transform = `translateX(${exitX}px) rotate(${rotate}deg) scale(.92)`;
+    lightboxImage.style.opacity = "0";
+
+    setTimeout(()=>{
+        if(direction === "next"){
+            currentIndex = (currentIndex + 1) % slides.length;
+        }
+        else{
+            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+        }
+
+        const img = slides[currentIndex].querySelector("img");
+        lightboxImage.src = img.src;
+        lightboxImage.alt = artworks[currentIndex].title;
+        lightboxTitle.innerText = artworks[currentIndex].title;
+        updateSlider();
+
+        lightboxImage.style.transition = "none";
+        lightboxImage.style.transform = `translateX(${enterX}px) rotate(${-rotate}deg) scale(.92)`;
+        lightboxImage.style.opacity = "0";
+
+        requestAnimationFrame(()=>{
+            requestAnimationFrame(()=>{
+                lightboxImage.style.transition = "transform .32s ease, opacity .32s ease";
+                lightboxImage.style.transform = "translateX(0) rotate(0deg) scale(1)";
+                lightboxImage.style.opacity = "1";
+
+                setTimeout(()=>{
+                    resetLightboxImageStyle();
+                    lightboxImage.style.transition = "";
+                    isAnimatingLightbox = false;
+                },330);
+            });
+        });
+    },280);
+}
+
+lightbox.addEventListener("touchstart",(event)=>{
+    if(!lightbox.classList.contains("show") || isAnimatingLightbox){
+        return;
+    }
+
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchMoveX = 0;
+    isSwiping = true;
+
+    lightboxImage.classList.add("dragging");
+},{passive:true});
+
+lightbox.addEventListener("touchmove",(event)=>{
+    if(!isSwiping || !lightbox.classList.contains("show") || isAnimatingLightbox){
+        return;
+    }
+
+    const currentX = event.touches[0].clientX;
+    const currentY = event.touches[0].clientY;
+
+    touchMoveX = currentX - touchStartX;
+    const moveY = currentY - touchStartY;
+
+    if(Math.abs(touchMoveX) > Math.abs(moveY)){
+        event.preventDefault();
+
+        const limitedMove = Math.max(Math.min(touchMoveX, 180), -180);
+        const rotate = limitedMove / 28;
+        const opacity = Math.max(1 - Math.abs(limitedMove) / 260, .45);
+
+        lightboxImage.style.transform = `translateX(${limitedMove}px) rotate(${rotate}deg) scale(.98)`;
+        lightboxImage.style.opacity = opacity;
+    }
+},{passive:false});
+
+lightbox.addEventListener("touchend",()=>{
+    if(!isSwiping || isAnimatingLightbox){
+        return;
+    }
+
+    isSwiping = false;
+
+    if(Math.abs(touchMoveX) > 80){
+        if(touchMoveX < 0){
+            animateLightboxSwitch("next");
+        }
+        else{
+            animateLightboxSwitch("prev");
+        }
+    }
+    else{
+        lightboxImage.classList.remove("dragging");
+        lightboxImage.style.transition = "transform .25s ease, opacity .25s ease";
+        lightboxImage.style.transform = "translateX(0) rotate(0deg) scale(1)";
+        lightboxImage.style.opacity = "1";
+
+        setTimeout(()=>{
+            resetLightboxImageStyle();
+            lightboxImage.style.transition = "";
+        },260);
+    }
+});
+
+let autoplay = setInterval(nextSlide,6000);
+
+document.querySelector(".slider").addEventListener("mouseenter",()=>{
+    clearInterval(autoplay);
+});
+
+document.querySelector(".slider").addEventListener("mouseleave",()=>{
+    clearInterval(autoplay);
+    autoplay = setInterval(nextSlide,6000);
+});
+
+updateSlider();
+</script>
+
+</body>
+</html>

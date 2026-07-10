@@ -1,0 +1,373 @@
+*{
+    box-sizing:border-box;
+}
+
+html,
+body{
+    margin:0;
+    padding:0;
+    width:100%;
+    min-height:100%;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Noto Serif TC","Microsoft JhengHei",serif;
+    color:#eee8dc;
+
+    /* 深色暖灰墨綠背景：讓米白、水墨色作品更突出 */
+    background:
+        radial-gradient(
+            circle at center,
+            #505851 0%,
+            #39413c 48%,
+            #252b28 100%
+        );
+
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(230,220,200,.08), transparent 38%),
+        radial-gradient(circle at 15% 80%, rgba(184,166,128,.06), transparent 30%);
+}
+
+body.no-scroll{
+    overflow:hidden;
+}
+
+.header{
+    text-align:center;
+    padding:35px 20px 15px;
+}
+
+.header-small{
+    font-size:12px;
+    letter-spacing:7px;
+    color:#bcb4a6;
+}
+
+.header h1{
+    margin:10px 0;
+    font-size:38px;
+    font-weight:500;
+    letter-spacing:14px;
+    color:#f0eadf;
+}
+
+.header-line{
+    width:70px;
+    height:1px;
+    background:#b8a680;
+    margin:18px auto;
+}
+
+.header-description{
+    font-size:14px;
+    letter-spacing:5px;
+    color:#c7c0b3;
+}
+
+.exhibition{
+    position:relative;
+    height:640px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+.slider{
+    position:relative;
+    width:100%;
+    max-width:1200px;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.slide{
+    position:absolute;
+    width:290px;
+    aspect-ratio:9 / 16;
+    transition:
+        transform .8s cubic-bezier(.22,.61,.36,1),
+        opacity .8s ease,
+        filter .8s ease;
+    cursor:pointer;
+}
+
+.art-frame{
+    width:100%;
+    height:100%;
+    padding:8px;
+    background:linear-gradient(135deg,#b4a27f 0%,#50483a 25%,#2c2923 55%,#9e8c6d 100%);
+    box-shadow:
+        0 35px 80px rgba(0,0,0,.55),
+        0 0 0 1px rgba(255,255,255,.08);
+}
+
+.art-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#161816;
+}
+
+.art-inner img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .5s ease;
+}
+
+.slide.active:hover .art-inner img{
+    transform:scale(1.025);
+}
+
+.zoom-hint{
+    position:absolute;
+    left:50%;
+    bottom:20px;
+    transform:translateX(-50%);
+    padding:9px 18px;
+    background:rgba(20,22,20,.72);
+    color:#eee8dc;
+    font-size:11px;
+    letter-spacing:3px;
+    opacity:0;
+    transition:.3s;
+    white-space:nowrap;
+}
+
+.slide.active:hover .zoom-hint{
+    opacity:1;
+}
+
+.slide.active{
+    transform:translateX(0) scale(1);
+    opacity:1;
+    filter:brightness(1);
+    z-index:10;
+}
+
+.slide.prev{
+    transform:translateX(-390px) scale(.72) rotateY(12deg);
+    opacity:.48;
+    filter:brightness(.55) saturate(.7);
+    z-index:5;
+}
+
+.slide.next{
+    transform:translateX(390px) scale(.72) rotateY(-12deg);
+    opacity:.48;
+    filter:brightness(.55) saturate(.7);
+    z-index:5;
+}
+
+.slide.hidden{
+    transform:scale(.5);
+    opacity:0;
+    pointer-events:none;
+}
+
+.arrow{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:65px;
+    height:100px;
+    border:1px solid rgba(220,210,190,.18);
+    background:rgba(25,30,27,.45);
+    color:#d5c8ae;
+    font-size:50px;
+    cursor:pointer;
+    z-index:50;
+    transition:.3s;
+}
+
+.arrow:hover{
+    background:#b8a680;
+    color:#252b28;
+}
+
+.prev-button{
+    left:45px;
+}
+
+.next-button{
+    right:45px;
+}
+
+.art-information{
+    text-align:center;
+    padding:5px 20px 25px;
+}
+
+.art-number{
+    font-size:12px;
+    letter-spacing:5px;
+    color:#aaa395;
+}
+
+.art-information h2{
+    margin:10px 0 8px;
+    font-size:25px;
+    font-weight:500;
+    letter-spacing:8px;
+    color:#f0eadf;
+}
+
+.art-information p{
+    margin:0;
+    font-size:14px;
+    letter-spacing:3px;
+    color:#bdb5a7;
+}
+
+.dots{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:22px;
+}
+
+.dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    border:none;
+    padding:0;
+    background:#817b70;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.dot.active{
+    width:32px;
+    border-radius:10px;
+    background:#b8a680;
+}
+
+.control-hint{
+    text-align:center;
+    padding-bottom:35px;
+    font-size:11px;
+    letter-spacing:4px;
+    color:#aaa295;
+}
+
+.lightbox{
+    position:fixed;
+    inset:0;
+    background:rgba(10,12,11,.96);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    visibility:hidden;
+    transition:.4s;
+    z-index:9999;
+}
+
+.lightbox.show{
+    opacity:1;
+    visibility:visible;
+}
+
+.lightbox-image{
+    max-width:90vw;
+    max-height:88vh;
+    object-fit:contain;
+    box-shadow:0 40px 100px rgba(0,0,0,.85);
+}
+
+.lightbox-close{
+    position:absolute;
+    top:25px;
+    right:35px;
+    width:50px;
+    height:50px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.08);
+    color:white;
+    font-size:36px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.lightbox-close:hover{
+    background:#b8a680;
+    color:#252b28;
+}
+
+.lightbox-title{
+    position:absolute;
+    bottom:20px;
+    color:#eee8dc;
+    font-size:15px;
+    letter-spacing:6px;
+}
+
+@media(max-width:800px){
+    .header h1{
+        font-size:28px;
+        letter-spacing:10px;
+    }
+
+    .exhibition{
+        height:580px;
+    }
+
+    .slide{
+        width:250px;
+    }
+
+    .slide.prev{
+        transform:translateX(-260px) scale(.6);
+    }
+
+    .slide.next{
+        transform:translateX(260px) scale(.6);
+    }
+
+    .prev-button{
+        left:10px;
+    }
+
+    .next-button{
+        right:10px;
+    }
+
+    .arrow{
+        width:45px;
+        height:75px;
+        font-size:35px;
+    }
+}
+
+/* 放大圖片時支援左右滑動切換，滑動時有跟手視覺變化 */
+.lightbox{
+    touch-action: pan-y;
+}
+
+.lightbox-image{
+    user-select:none;
+    -webkit-user-drag:none;
+    transition:transform .28s ease, opacity .28s ease;
+    will-change:transform, opacity;
+}
+
+.lightbox-image.dragging{
+    transition:none;
+}
